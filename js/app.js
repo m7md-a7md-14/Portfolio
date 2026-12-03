@@ -446,8 +446,8 @@ function initShell(){
   const print = h => { out.insertAdjacentHTML('beforeend', h + '\n'); body.scrollTop = body.scrollHeight; };
   const o = t => `<span class="o">${t}</span>`;
   const m = t => `<span class="m">${t}</span>`;
-  const a = (href, txt) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(txt)}</a>`;
-  const openUrl = u => window.open(u, '_blank', 'noopener');
+  const a = (href, txt) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
+  const openUrl = u => window.open(u, '_blank', 'noopener,noreferrer');
   const sec = q => { q = (q||'').toLowerCase(); return SECTIONS.find(([id,l]) => id===q || l.toLowerCase()===q); };
   const contactList = () => [
     ...(getProfileLinks().linkedin ? [o('linkedin ') + ' ' + a(getProfileLinks().linkedin, getProfileLinks().linkedin.replace('https://www.',''))] : []),
@@ -504,7 +504,7 @@ function initShell(){
   const box = $('#repos');
   const url = getProfileLinks().github;
   box.innerHTML = url
-    ? `<a class="card repo reveal in" href="${esc(url)}" target="_blank" rel="noopener"><h3>GitHub profile</h3><p>Browse my projects and technical work.</p><div class="foot"><span>${esc(GITHUB_USERNAME)}</span></div></a>`
+    ? `<a class="card repo reveal in" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><h3>GitHub profile</h3><p>Browse my projects and technical work.</p><div class="foot"><span>${esc(GITHUB_USERNAME)}</span></div></a>`
     : '<div class="notice" style="grid-column:1/-1">GitHub profile link unavailable.</div>';
 })();
 /* ---------- theme ---------- */
