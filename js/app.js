@@ -1,7 +1,7 @@
 /* =====================================================================
-   CONFIG: edit everything here. All content on the page comes from this.
+   Sanitized fallback content. Published Sheet data replaces this when available.
    ===================================================================== */
-let GITHUB_USERNAME = 'm7mdragab14'; // Static profile label; no external API requests.
+let GITHUB_USERNAME = 'm7mdragab14'; // Sanitized fallback; the public Sheet payload overrides this when available.
 let CV_FILE = '';
 
 let CONFIG = {
@@ -109,10 +109,31 @@ let CONFIG = {
 };
 /* ===================== END CONFIG ===================== */
 
-/* Static build: render from the portfolio data in CONFIG. */
-(function initPortfolio() {
-  GITHUB_USERNAME = CONFIG.github.replace('https://github.com/', '').replace(/\/$/, '');
-  CV_FILE = '';
+/* Load the published public read-only Sheet payload before rendering. */
+(async function bootstrapPortfolio() {
+  try {
+    const remote = window.PortfolioDataApi ? await window.PortfolioDataApi.load() : null;
+    const requiredArrays = ['stats', 'what', 'terminal', 'contacts', 'pipeline', 'security', 'fwRules', 'experience', 'internships', 'projects', 'skills', 'courses'];
+    const valid = remote && requiredArrays.every((key) => Array.isArray(remote[key])) && remote.map &&
+      Array.isArray(remote.map.nodes) && Array.isArray(remote.map.links) && Array.isArray(remote.map.legend);
+    if (valid) CONFIG = { ...CONFIG, ...remote };
+  } catch (_error) {
+    // Keep the sanitized local fallback content if the public endpoint is unavailable.
+  }
+  GITHUB_USERNAME = CONFIG.githubUsername || CONFIG.github.replace('https://github.com/', '').replace(/\/$/, '');
+  CV_FILE = CONFIG.cvUrl || '';
+  const pageTitle = `${CONFIG.name} | ${CONFIG.title}`;
+  document.title = pageTitle;
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) metaDescription.content = CONFIG.summary;
+  const socialTitle = document.querySelector('meta[property="og:title"]');
+  if (socialTitle) socialTitle.content = pageTitle;
+  const socialDescription = document.querySelector('meta[property="og:description"]');
+  if (socialDescription) socialDescription.content = CONFIG.summary;
+  const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+  if (twitterTitle) twitterTitle.content = pageTitle;
+  const twitterDescription = document.querySelector('meta[name="twitter:description"]');
+  if (twitterDescription) twitterDescription.content = CONFIG.summary;
 
 /* ---------- helpers ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -488,7 +509,7 @@ function initShell(){
     else if(e.key==='Tab'){ e.preventDefault(); inp.focus(); }
   });
 })();
-})(); // initialize static portfolio
+})(); // initialize from the public Sheet API, with sanitized local fallback
 
 
 
