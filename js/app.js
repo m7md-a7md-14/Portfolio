@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 /* =====================================================================
    Sanitized fallback content. Published Sheet data replaces this when available.
    ===================================================================== */
@@ -191,7 +192,8 @@ function normalizeRemote(remote) {
 
 /* Load the published public read-only Sheet payload before rendering. */
 (function bootstrapPortfolio() {
-  const DATA_CACHE_KEY = 'portfolio:data:v1';
+  // Ignore browser data saved before the public API release gate was deployed.
+  const DATA_CACHE_KEY = 'portfolio:data:v2';
   try {
     const cached = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || 'null');
     if (cached && Date.now() - Number(cached.savedAt) < 180000) {
