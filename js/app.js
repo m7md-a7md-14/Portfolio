@@ -190,13 +190,16 @@ function normalizeRemote(remote) {
 }
 
 /* Load the published public read-only Sheet payload before rendering. */
-(async function bootstrapPortfolio() {
+(function bootstrapPortfolio() {
+  const DATA_CACHE_KEY = 'portfolio:data:v1';
   try {
-    const remote = window.PortfolioDataApi ? await window.PortfolioDataApi.load() : null;
-    const normalized = normalizeRemote(remote);
-    if (normalized) CONFIG = { ...CONFIG, ...normalized };
+    const cached = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || 'null');
+    if (cached && Date.now() - Number(cached.savedAt) < 180000) {
+      const normalized = normalizeRemote(cached.data);
+      if (normalized) CONFIG = { ...CONFIG, ...normalized };
+    }
   } catch (_error) {
-    // Keep the sanitized local fallback content if the public endpoint is unavailable.
+    // Storage may be disabled or contain an old payload; keep the local fallback.
   }
   GITHUB_USERNAME = CONFIG.githubUsername || CONFIG.github.replace('https://github.com/', '').replace(/\/$/, '');
   CV_FILE = CONFIG.cvUrl || '';
@@ -613,7 +616,17 @@ function initShell(){
     else if(e.key==='Tab'){ e.preventDefault(); inp.focus(); }
   });
 })();
-})(); // initialize from the public Sheet API, with sanitized local fallback
+  // Fetch after the fallback/cache has rendered; a valid response becomes the next
+  // visit's first paint. This avoids holding the whole page behind Apps Script.
+  if (window.PortfolioDataApi) {
+    window.PortfolioDataApi.load().then(remote => {
+      const normalized = normalizeRemote(remote);
+      if (!normalized) return;
+      try { localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({savedAt:Date.now(),data:normalized})); }
+      catch (_error) { /* The live read still succeeds when browser storage is unavailable. */ }
+    }).catch(() => {});
+  }
+})(); // render immediately, refresh the short-lived data cache in the background
 
 
 
