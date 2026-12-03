@@ -1,0 +1,15 @@
+# Local Apps Script mappings and secret files
+.clasp.json
+**/.clasp.json
+.env
+.env.*
+!.env.example
+*.local.json
+
+# Local data and release history
+*.xlsx
+*.tsv
+*.csv
+versions/
+NEXT_SESSION_CHECKPOINT.md
+CHANGE_REPORT.md
