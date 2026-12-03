@@ -1,7 +1,8 @@
 /* =====================================================================
    Sanitized fallback content. Published Sheet data replaces this when available.
    ===================================================================== */
-let GITHUB_USERNAME = 'm7mdragab14'; // Sanitized fallback; the public Sheet payload overrides this when available.
+// TODO: confirm whether the public GitHub handle should be m7mdragab14.
+let GITHUB_USERNAME = 'm7mdragab14';
 let CV_FILE = '';
 
 let CONFIG = {
@@ -9,7 +10,7 @@ let CONFIG = {
   handle: 'Mohamed Ahmed Ragab',
   title: 'System Administrator | Azure Track',
   location: 'Cairo, Egypt',
-  summary: 'I build and look after the networks, servers and security that hospitals and offices rely on.',
+  summary: 'I build and look after the networks, servers and security that organizations rely on.',
   linkedin: 'https://www.linkedin.com/in/mohamed-ahmed-059383261',
   github: 'https://github.com/m7mdragab14',
 
@@ -17,7 +18,7 @@ let CONFIG = {
     {v:'3+', l:'years in IT infrastructure'},
     {v:'5', l:'managed-services clients'},
     {v:'2', l:'hypervisors: Hyper-V & ESXi'},
-    {v:'2', l:'firewall vendors: Sophos & Fortinet'}
+    {v:'2', l:'virtualization platforms'}
   ],
 
   what: [
@@ -71,7 +72,7 @@ let CONFIG = {
   ],
 
   experience: [
-    {role:'IT Senior Application Support',org:'Healthcare IT environment',date:'Jul 2026 – Present',now:true,line:'Supporting business applications and everyday IT services.'},
+    {role:'IT Senior Application Support',org:'Enterprise IT environment',date:'Jul 2026 – Present',now:true,line:'Supporting business applications and everyday IT services.'},
     {role:'IT System Administrator',org:'Managed services',date:'Sep 2024 – Present',now:true,line:'Providing remote and on-site IT support.'},
     {role:'IT Specialist',org:'Small-business clients',date:'Jan 2025 – Present',now:true,line:'Building and supporting practical IT environments.'},
     {role:'IT System Administrator',org:'Enterprise IT environment',date:'Jul 2024 – Jul 2026',line:'Supporting networks, servers, security, and recovery.'}
@@ -105,18 +106,95 @@ let CONFIG = {
     {group:'Tools',items:['PowerShell','Command line','Ticketing systems']}
   ],
 
-  courses: ['Microsoft AZ-104: Azure Administrator','Microsoft MD-102: Endpoint Administrator','Linux Administration','Docker & Containers','Hyper-V & VMware ESXi','CompTIA A+ | Network+ | Security+','Sophos Firewall Administrator','Project Management: Redmine']
+  courses: ['Microsoft AZ-104: Azure Administrator','Microsoft MD-102: Endpoint Administrator','Linux Administration','Docker & Containers','Hyper-V & VMware ESXi','CompTIA A+ | Network+ | Security+','Network Security Fundamentals','Project Management']
 };
 /* ===================== END CONFIG ===================== */
+
+/* Normalize every remote row before it can affect generated markup or selectors. */
+function normalizeRemote(remote) {
+  if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return null;
+  const split = value => Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[\n,;|]+/) : [];
+  const text = (value, limit=1000) => typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, limit) : '';
+  const enabled = row => !row || row.enabled === undefined || row.enabled === true || String(row.enabled).toLowerCase() === 'true';
+  const rows = (key, fn) => Array.isArray(remote[key]) ? remote[key].filter(enabled).map(fn).filter(Boolean) : null;
+  const iconNames = new Set(['shield','filter','key','lock','db','net','server','mail','pin','gh','in','cap']);
+  const nodeTypes = new Set(['sec','core','compute','svc','net']);
+  const safeProfile = value => {
+    try { const u = new URL(String(value || '')); return u.protocol === 'https:' && ['linkedin.com','www.linkedin.com','github.com','www.github.com'].includes(u.hostname) ? u.href : ''; }
+    catch (_error) { return ''; }
+  };
+  const safeDrive = value => {
+    try {
+      const u = new URL(String(value || ''));
+      if (u.protocol !== 'https:' || u.hostname !== 'drive.google.com') return '';
+      const id = u.searchParams.get('id') || '';
+      if (u.pathname === '/thumbnail' && /^[A-Za-z0-9_-]{10,}$/.test(id) && /^w\d{2,4}$/.test(u.searchParams.get('sz') || '')) return u.href;
+      if (u.pathname === '/uc' && /^[A-Za-z0-9_-]{10,}$/.test(id)) return u.href;
+      if (/^\/file\/d\/[A-Za-z0-9_-]{10,}\/(view|preview)$/.test(u.pathname)) return u.href;
+    } catch (_error) { /* Ignore malformed external values. */ }
+    return '';
+  };
+  const list = value => split(value).map(v => text(v, 300)).filter(Boolean).slice(0, 80);
+  const objRows = (key, fields) => rows(key, row => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+    const out = {};
+    fields.forEach(field => {
+      const value = row[field];
+      if (field === 'icon') out.icon = iconNames.has(value) ? value : 'shield';
+      else if (['tags','details','items','learning','highlights','hl'].includes(field)) out[field] = list(value);
+      else if (field === 'metrics') out.metrics = Array.isArray(value) ? value.filter(Array.isArray).map(pair => [text(pair[0],100),text(pair[1],100)]).filter(pair => pair[0] && pair[1]) : typeof value === 'string' ? value.split(';').map(item => item.split('|')).filter(pair => pair.length === 2).map(pair => [text(pair[0],100),text(pair[1],100)]).filter(pair => pair[0] && pair[1]) : [];
+      else if (['imageUrl','url','linkedin','github','cvUrl'].includes(field)) out[field] = field === 'imageUrl' || field === 'cvUrl' ? safeDrive(value) : safeProfile(value);
+      else if (field === 'enabled') out.enabled = enabled(row);
+      else if (field === 'sort_order') { const n = Number(value); if (Number.isFinite(n)) out.sort_order = n; }
+      else if (typeof value === 'boolean') out[field] = value;
+      else out[field] = text(value, field === 'desc' || field === 'text' || field === 'line' || field === 'summary' ? 1000 : 300);
+    });
+    return out;
+  });
+  const nodesRaw = remote.map && Array.isArray(remote.map.nodes) ? remote.map.nodes : [];
+  const nodes = nodesRaw.filter(enabled).map(node => {
+    if (!node || !/^[a-z0-9_-]{1,40}$/.test(String(node.id || '')) || !nodeTypes.has(node.type)) return null;
+    const x = Number(node.x), y = Number(node.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return {id:node.id,x,y,label:text(node.label,100),sub:text(node.sub,120),type:node.type,desc:text(node.desc,1000),plain:text(node.plain,1000)};
+  }).filter(Boolean);
+  const ids = new Set(nodes.map(node => node.id));
+  const links = (remote.map && Array.isArray(remote.map.links) ? remote.map.links : []).filter(link => Array.isArray(link) && ids.has(link[0]) && ids.has(link[1])).map(link => [link[0],link[1]]);
+  const metricPairs = value => {
+    if (Array.isArray(value)) return value.filter(Array.isArray).map(pair => [text(pair[0],100),text(pair[1],100)]).filter(pair => pair.every(Boolean));
+    return typeof value === 'string' ? value.split(';').map(item => item.split('|')).filter(pair => pair.length === 2).map(pair => [text(pair[0],100),text(pair[1],100)]).filter(pair => pair.every(Boolean)) : [];
+  };
+  const stats = rows('stats', row => row && typeof row === 'object' ? {v:text(row.v,80),l:text(row.l,200)} : null);
+  const normalized = {
+    ...remote,
+    stats: stats && stats.map(row => ({v:row.v,l:row.l})),
+    what: objRows('what',['icon','title','text']),
+    terminal: objRows('terminal',['cmd','out']),
+    contacts: objRows('contacts',['icon','label','value','url']),
+    pipeline: objRows('pipeline',['name','status','note','hl']).map(row => ({...row,status:['done','learn'].includes(row.status)?row.status:'learn'})),
+    security: objRows('security',['icon','title','text']),
+    fwRules: objRows('fwRules',['a','src','dst','svc']).map(row => ({...row,a:['allow','deny'].includes(row.a)?row.a:'deny'})),
+    experience: objRows('experience',['role','org','date','now','line']),
+    internships: objRows('internships',['role','org','date','now','line']),
+    projects: objRows('projects',['title','where','line','plain','imageUrl','imageAlt','metrics','tags','details']),
+    skills: objRows('skills',['group','items','learning']),
+    courses: remote.courses ? list(remote.courses) : null,
+    githubUsername:text(remote.githubUsername,80),
+    linkedin:safeProfile(remote.linkedin),
+    github:safeProfile(remote.github),
+    cvUrl:safeDrive(remote.cvUrl),
+    map:{nodes,links,legend:Array.isArray(remote.map?.legend)?remote.map.legend.filter(pair=>Array.isArray(pair)&&nodeTypes.has(pair[0])).map(pair=>[pair[0],text(pair[1],100)]):[]}
+  };
+  const required = ['stats','what','terminal','contacts','pipeline','security','fwRules','experience','internships','projects','skills','courses'];
+  return required.every(key => Array.isArray(normalized[key])) ? normalized : null;
+}
 
 /* Load the published public read-only Sheet payload before rendering. */
 (async function bootstrapPortfolio() {
   try {
     const remote = window.PortfolioDataApi ? await window.PortfolioDataApi.load() : null;
-    const requiredArrays = ['stats', 'what', 'terminal', 'contacts', 'pipeline', 'security', 'fwRules', 'experience', 'internships', 'projects', 'skills', 'courses'];
-    const valid = remote && requiredArrays.every((key) => Array.isArray(remote[key])) && remote.map &&
-      Array.isArray(remote.map.nodes) && Array.isArray(remote.map.links) && Array.isArray(remote.map.legend);
-    if (valid) CONFIG = { ...CONFIG, ...remote };
+    const normalized = normalizeRemote(remote);
+    if (normalized) CONFIG = { ...CONFIG, ...normalized };
   } catch (_error) {
     // Keep the sanitized local fallback content if the public endpoint is unavailable.
   }
@@ -144,7 +222,9 @@ const safe = fn => { try { return fn(); } catch(e) { return null; } };
 const safeDriveUrl = value => {
   try {
     const url = new URL(String(value || ''));
-    const validPath = url.pathname === '/uc' || /^\/file\/d\/[A-Za-z0-9_-]+\/(?:view|preview)$/.test(url.pathname);
+    const id = url.searchParams.get('id') || '';
+    const validThumbnail = url.pathname === '/thumbnail' && /^[A-Za-z0-9_-]{10,}$/.test(id) && /^w\d{2,4}$/.test(url.searchParams.get('sz') || '');
+    const validPath = validThumbnail || (url.pathname === '/uc' && /^[A-Za-z0-9_-]{10,}$/.test(id)) || /^\/file\/d\/[A-Za-z0-9_-]{10,}\/(?:view|preview)$/.test(url.pathname);
     return url.protocol === 'https:' && url.hostname === 'drive.google.com' && validPath ? url.href : '';
   } catch (_error) { return ''; }
 };
@@ -154,6 +234,18 @@ const safeProfileUrl = value => {
     const validHost = ['linkedin.com', 'www.linkedin.com', 'github.com', 'www.github.com'].includes(url.hostname);
     return url.protocol === 'https:' && validHost ? url.href : '';
   } catch (_error) { return ''; }
+};
+const getProfileLinks = () => Object.freeze({linkedin:safeProfileUrl(CONFIG.linkedin),github:safeProfileUrl(CONFIG.github)});
+const safeContactUrl = value => {
+  const profile = safeProfileUrl(value);
+  if (profile) return profile;
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol === 'mailto:' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url.pathname)) return url.href;
+    if (url.protocol === 'tel:' && /^\+?[0-9(). -]{6,24}$/.test(url.pathname)) return url.href;
+    if (url.protocol === 'https:' && ['wa.me','www.wa.me'].includes(url.hostname) && /^\/?[0-9]{8,15}$/.test(url.pathname)) return url.href;
+  } catch (_error) { /* Unsafe contact destination. */ }
+  return '';
 };
 const ICONS = {
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -197,13 +289,13 @@ $('#whatRow').innerHTML = CONFIG.what.map(w => `<div class="card item reveal"><d
 
 /* pipeline */
 $('#pipe').innerHTML = CONFIG.pipeline.map((s,i) => `
-  <div class="stage ${s.status} reveal"><span class="n">0${i+1}</span><h3>${esc(s.name)}</h3>
-  <span class="chip ${s.status}">${s.status==='done'?'● Done':'◐ Learning'}</span>
+    <div class="stage ${['done','learn'].includes(s.status)?s.status:'learn'} reveal"><span class="n">0${i+1}</span><h3>${esc(s.name)}</h3>
+  <span class="chip ${['done','learn'].includes(s.status)?s.status:'learn'}">${s.status==='done'?'● Done':'◐ Learning'}</span>
   <p>${esc(s.note)}</p>${s.hl?`<div class="hl">${s.hl.map(h=>`<span class="tag">${esc(h)} · hands-on</span>`).join('')}</div>`:''}</div>`).join('');
 
 /* security */
 $('#secCards').innerHTML = CONFIG.security.map(s => `<article class="card reveal"><div class="sec-ic">${ico(s.icon)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></article>`).join('');
-$('#fwRows').innerHTML = CONFIG.fwRules.map((r,i) => `<tr class="row"><td>${i+1}</td><td><span class="act ${r.a}">${r.a.toUpperCase()}</span></td><td>${esc(r.src)}</td><td>${esc(r.dst)}</td><td>${esc(r.svc)}</td></tr>`).join('');
+$('#fwRows').innerHTML = CONFIG.fwRules.map((r,i) => { const action = ['allow','deny'].includes(r.a) ? r.a : 'deny'; return `<tr class="row"><td>${i+1}</td><td><span class="act ${action}">${action.toUpperCase()}</span></td><td>${esc(r.src)}</td><td>${esc(r.dst)}</td><td>${esc(r.svc)}</td></tr>`; }).join('');
 
 /* experience: compact timeline */
 $('#timeline').innerHTML = CONFIG.experience.concat(CONFIG.internships).map(e => `
@@ -252,7 +344,7 @@ const fallbackContacts = [
 const contacts = Array.isArray(CONFIG.contacts) && CONFIG.contacts.length ? CONFIG.contacts.map(c => [c.icon,c.label,c.value,c.url]) : fallbackContacts;
 $('#contactGrid').innerHTML = contacts.map(([i,l,v,h]) => {
   const inner = `${ico(i)}<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
-  const safeHref = h ? safeProfileUrl(h) : '';
+  const safeHref = h ? safeContactUrl(h) : '';
   return safeHref ? `<a class="card c-item reveal" href="${esc(safeHref)}" ${safeHref.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''}>${inner}</a>` : `<div class="card c-item reveal">${inner}</div>`;
 }).join('');
 
@@ -261,8 +353,12 @@ $('#contactGrid').innerHTML = contacts.map(([i,l,v,h]) => {
   const svg = $('#map'), N = {}; CONFIG.map.nodes.forEach(n => N[n.id] = n);
   const W=150,H=48, NS='http://www.w3.org/2000/svg';
   const typeColor = {sec:'var(--bad)',core:'var(--cyan)',compute:'var(--violet)',svc:'var(--ok)',net:'var(--muted)'};
-  let h = `<rect class="zone" x="30" y="20" width="160" height="228" rx="16"/><text class="zone-l" x="40" y="36">PERIMETER</text>
-           <rect class="zone" x="250" y="20" width="660" height="168" rx="16" style="display:none"/>`;
+  const perimeter = CONFIG.map.nodes.filter(n => n.type === 'sec' || (n.type === 'net' && n.id === CONFIG.map.nodes.find(node => node.type === 'net')?.id));
+  const left = perimeter.length ? Math.min(...perimeter.map(n => n.x)) - 85 : null;
+  const right = perimeter.length ? Math.max(...perimeter.map(n => n.x)) + 85 : null;
+  const top = perimeter.length ? Math.min(...perimeter.map(n => n.y)) - 48 : null;
+  const bottom = perimeter.length ? Math.max(...perimeter.map(n => n.y)) + 48 : null;
+  let h = perimeter.length ? `<rect class="zone" x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" rx="16"/><text class="zone-l" x="${left+10}" y="${top+16}">PERIMETER</text>` : '';
   CONFIG.map.links.forEach(([a,b],i) => {
     const A=N[a],B=N[b], d=`M${A.x} ${A.y} L${B.x} ${B.y}`;
     h += `<path class="link" id="lk-${a}-${b}" data-a="${a}" data-b="${b}" d="${d}"/>`;
@@ -298,7 +394,7 @@ $('#contactGrid').innerHTML = contacts.map(([i,l,v,h]) => {
     g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(g.dataset.id);} });
   });
   $$('button',chips).forEach(b => b.addEventListener('click', () => select(b.dataset.id)));
-  select('fw');
+  if(CONFIG.map.nodes.length) select(CONFIG.map.nodes[0].id);
 })();
 
 /* ---------- firewall panel scan ---------- */
@@ -306,12 +402,18 @@ $('#contactGrid').innerHTML = contacts.map(([i,l,v,h]) => {
   const rows = $$('#fwRows tr'); if(!rows.length) return;
   if(reduce){ $('#fwStatus').textContent = 'static preview'; return; }
   let i = 0;
-  setInterval(() => {
+  let timer = 0, visible = false;
+  const tick = () => {
+    if(document.hidden || !visible) { timer = 0; return; }
     rows.forEach(r => r.classList.remove('scan'));
     rows[i % rows.length].classList.add('scan');
     $('#fwStatus').textContent = `matching rule ${(i % rows.length)+1} of ${rows.length}`;
-    i++;
-  }, 1100);
+    i++; timer = window.setTimeout(tick, 1100);
+  };
+  const update = () => { if(document.hidden || !visible) { clearTimeout(timer); timer = 0; } else if(!timer) tick(); };
+  document.addEventListener('visibilitychange', update);
+  if('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; update(); }).observe($('#security'));
+  else { visible = true; update(); }
 })();
 
 /* ---------- terminal typing ---------- */
@@ -345,8 +447,8 @@ function initShell(){
   const openUrl = u => window.open(u, '_blank', 'noopener');
   const sec = q => { q = (q||'').toLowerCase(); return SECTIONS.find(([id,l]) => id===q || l.toLowerCase()===q); };
   const contactList = () => [
-    o('linkedin ') + ' ' + a(CONFIG.linkedin, CONFIG.linkedin.replace('https://www.','')),
-    o('github   ') + ' ' + a(CONFIG.github, CONFIG.github.replace('https://','')),
+    ...(getProfileLinks().linkedin ? [o('linkedin ') + ' ' + a(getProfileLinks().linkedin, getProfileLinks().linkedin.replace('https://www.',''))] : []),
+    ...(getProfileLinks().github ? [o('github   ') + ' ' + a(getProfileLinks().github, getProfileLinks().github.replace('https://',''))] : []),
     o('location ') + ' ' + esc(CONFIG.location)
   ].join('\n');
 
@@ -359,8 +461,8 @@ function initShell(){
     projects:{d:'key projects', f:() => CONFIG.projects.map(p => `${o(esc(p.title))} ${m('· ' + esc(p.where))}`).join('\n')},
     courses:{d:'courses and training', f:() => CONFIG.courses.map(c => '- ' + esc(c)).join('\n')},
     contact:{d:'how to reach me', f:contactList},
-    linkedin:{d:'open LinkedIn', f:() => { openUrl(CONFIG.linkedin); return 'opening LinkedIn…'; }},
-    github:{d:'open GitHub', f:() => { openUrl(CONFIG.github); return 'opening GitHub…'; }},
+    linkedin:{d:'open LinkedIn', f:() => { const url=getProfileLinks().linkedin; if(url) openUrl(url); return url ? 'opening LinkedIn…' : 'LinkedIn link unavailable.'; }},
+    github:{d:'open GitHub', f:() => { const url=getProfileLinks().github; if(url) openUrl(url); return url ? 'opening GitHub…' : 'GitHub link unavailable.'; }},
     cv:{d:'download my CV', f:() => { if(!safeDriveUrl(CV_FILE)) return 'CV is not published yet.'; $('#cvBtn').click(); return 'opening CV…'; }},
     open:{d:'open <section>: jump to a section', f:arg => { const s2 = sec(arg); if(!s2) return 'usage: open ' + SECTIONS.map(x => x[0]).join(' | '); document.getElementById(s2[0]).scrollIntoView({behavior: reduce?'auto':'smooth'}); return 'jumping to ' + esc(s2[1]) + '…'; }},
     theme:{d:'toggle light / dark', f:() => { window.toggleTheme(); return 'theme toggled.'; }},
@@ -391,13 +493,13 @@ function initShell(){
     else if(e.key==='Tab'){ e.preventDefault(); const v = inp.value.toLowerCase(); if(v && !v.includes(' ')){ const hit = Object.keys(C).find(k => k.startsWith(v) && !C[k].hide); if(hit) inp.value = hit; } }
     else if(e.key==='l' && e.ctrlKey){ e.preventDefault(); out.innerHTML = ''; }
   });
-  body.addEventListener('click', e => { if(!e.target.closest('a') && !getSelection().toString()) inp.focus({preventScroll:true}); });
+  body.addEventListener('click', e => { if(!matchMedia('(pointer: coarse)').matches && !e.target.closest('a') && !getSelection().toString()) inp.focus({preventScroll:true}); });
 }
 
 /* ---------- GitHub profile (static; no GitHub API request) ---------- */
 (function showGitHubProfile(){
   const box = $('#repos');
-  const url = safeProfileUrl(CONFIG.github);
+  const url = getProfileLinks().github;
   box.innerHTML = url
     ? `<a class="card repo reveal in" href="${esc(url)}" target="_blank" rel="noopener"><h3>GitHub profile</h3><p>Browse my projects and technical work.</p><div class="foot"><span>${esc(GITHUB_USERNAME)}</span></div></a>`
     : '<div class="notice" style="grid-column:1/-1">GitHub profile link unavailable.</div>';
@@ -468,7 +570,8 @@ function initShell(){
   }
   const start = () => { if(!raf && !reduce) raf = requestAnimationFrame(step); };
   colors(); size(); draw(0);
-  window.addEventListener('resize', () => { size(); draw(0); });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = window.setTimeout(() => { size(); draw(0); }, 120); }, {passive:true});
   window.addEventListener('themechange', () => { colors(); draw(0); });
   document.addEventListener('visibilitychange', start);
   if('IntersectionObserver' in window) new IntersectionObserver(e => { vis = e[0].isIntersecting; start(); }).observe($('#home'));
@@ -483,17 +586,18 @@ function initShell(){
     ...SECTIONS.map(([id,l]) => ({t:`Go to ${l}`, k:'section', f:go(id)})),
     {t:'Toggle light / dark theme', k:'action', f:() => window.toggleTheme()},
     {t:'Download CV', k:'action', f:() => $('#cvBtn').click()},
-    {t:'Open LinkedIn', k:'link', f:() => window.open(CONFIG.linkedin,'_blank','noopener')},
-    {t:'Open GitHub', k:'link', f:() => window.open(CONFIG.github,'_blank','noopener')}
+    {t:'Open LinkedIn', k:'link', f:() => { const url=getProfileLinks().linkedin; if(url) window.open(url,'_blank','noopener,noreferrer'); }},
+    {t:'Open GitHub', k:'link', f:() => { const url=getProfileLinks().github; if(url) window.open(url,'_blank','noopener,noreferrer'); }}
   ];
   function render(){
     const q = inp.value.trim().toLowerCase();
     items = cmds.filter(c => c.t.toLowerCase().includes(q)); sel = Math.min(sel, Math.max(items.length-1,0));
-    list.innerHTML = items.length ? items.map((c,i) => `<li role="option" class="${i===sel?'sel':''}" data-i="${i}" aria-selected="${i===sel}">${esc(c.t)}<small>${c.k}</small></li>`).join('') : '<li style="cursor:default">No matches</li>';
+    list.innerHTML = items.length ? items.map((c,i) => `<li id="palette-option-${i}" role="option" class="${i===sel?'sel':''}" data-i="${i}" aria-selected="${i===sel}">${esc(c.t)}<small>${esc(c.k)}</small></li>`).join('') : '<li class="empty-option">No matches</li>';
+    inp.setAttribute('aria-activedescendant', items.length ? `palette-option-${sel}` : '');
     $('.sel',list)?.scrollIntoView({block:'nearest'});
   }
-  function open(){ last = document.activeElement; pal.classList.add('open'); inp.value=''; sel=0; render(); inp.focus(); }
-  function close(){ pal.classList.remove('open'); last?.focus?.(); }
+  function open(){ last = document.activeElement; pal.classList.add('open'); inp.setAttribute('aria-expanded','true'); inp.value=''; sel=0; render(); inp.focus(); }
+  function close(){ pal.classList.remove('open'); inp.setAttribute('aria-expanded','false'); inp.removeAttribute('aria-activedescendant'); last?.focus?.(); }
   function run(i){ const c = items[i]; if(!c) return; close(); setTimeout(c.f, 30); }
   $('#palBtn').addEventListener('click', open);
   pal.addEventListener('click', e => { if(e.target===pal) close(); });
@@ -510,6 +614,7 @@ function initShell(){
   });
 })();
 })(); // initialize from the public Sheet API, with sanitized local fallback
+
 
 
 
