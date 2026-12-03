@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohamed Ahmed Ragab | System Administrator · Azure Track</title>
+<meta name="description" content="Mohamed Ahmed Ragab, System Administrator in Cairo. I help organizations keep their IT services reliable, secure, and easy to support.">
+<link rel="canonical" href="https://m7md-a7md-14.github.io/Portfolio/">
+<meta name="author" content="Mohamed Ahmed Ragab">
+<meta name="theme-color" content="#070b17">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mohamed Ahmed Ragab | System Administrator · Azure Track">
+<meta property="og:description" content="I help organizations keep their IT services reliable, secure, and easy to support.">
+<meta property="og:url" content="https://m7md-a7md-14.github.io/Portfolio/">
+<meta property="og:site_name" content="Mohamed Ahmed Ragab">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mohamed Ahmed Ragab | System Administrator">
+<meta name="twitter:description" content="I help organizations keep their IT services reliable, secure, and easy to support.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23070b17'/%3E%3Cpath d='M14 46V18l18 20 18-20v28' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#home" class="logo" aria-label="Home"><i></i><span id="logoName">Mohamed Ahmed Ragab</span></a>
+    <ul id="navLinks"></ul>
+    <button class="icon-btn kbd-hint" id="palBtn" aria-label="Open command palette"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>Ctrl</kbd><kbd>K</kbd></button>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme"><svg id="themeIcon" viewBox="0 0 24 24"></svg></button>
+    <button class="icon-btn burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section id="home" aria-label="Introduction">
+    <canvas id="netcanvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <p class="hello">&gt; hello, world. i am</p>
+        <h1><span class="grad-text" id="heroName"></span></h1>
+        <p class="role" id="heroTitle"></p>
+        <p class="sum" id="heroSum"></p>
+        <div class="btns">
+          <a class="btn primary" href="#contact">Get in touch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn" href="#projects">See my projects</a>
+          <a class="btn" id="cvBtn" href="#" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download CV</a>
+        </div>
+        <div class="stats" id="heroStats"></div>
+      </div>
+      <div class="term" aria-label="Terminal introduction">
+        <div class="term-bar"><i></i><i></i><i></i><span>zsh: ~/portfolio</span></div>
+        <div class="term-body" id="termBody"><div id="term"></div><form id="termForm" class="term-in" autocomplete="off" hidden><span class="p">$</span><input id="termIn" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Terminal: type a command, for example help" placeholder="type help"></form></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="what" aria-label="What I do"><div class="wrap"><div class="what" id="whatRow"></div></div></section>
+
+  <section id="projects"><div class="wrap">
+    <p class="eyebrow">01 · Projects</p>
+    <h2>Work I have done</h2>
+    <p class="lead">Real projects, with the results.</p>
+    <div class="grid g3" id="projCards"></div>
+    <div class="more"><button type="button" class="btn" id="moreBtn" aria-expanded="false">Show more projects</button></div>
+  </div></section>
+
+  <section id="github"><div class="wrap">
+    <p class="eyebrow">02 · GitHub</p>
+    <h2>Labs and side projects</h2>
+    <p class="lead">Loaded live from my GitHub account.</p>
+    <div class="grid g3" id="repos"></div>
+  </div></section>
+
+  <section id="infrastructure"><div class="wrap">
+    <p class="eyebrow">03 · Infrastructure Map</p>
+    <h2>How it all fits together</h2>
+    <p class="lead">Hover or tap a part to see what I did with it.</p>
+    <div class="card map-card reveal" style="transform:none">
+      <div class="map-scroll"><svg id="map" viewBox="0 0 940 440" role="group" aria-label="Interactive infrastructure map"></svg></div>
+      <div class="legend" id="mapLegend"></div>
+      <div class="map-info" aria-live="polite"><h3 id="miT">Select a part</h3><p id="miD">Hover over, focus, or tap a part to read what I did with it.</p><p class="plainline" id="miP" hidden></p></div>
+      <div class="map-chips" id="mapChips" role="group" aria-label="Pick a part"></div>
+    </div>
+  </div></section>
+
+  <section id="pipeline"><div class="wrap">
+    <p class="eyebrow">04 · Pipeline</p>
+    <h2>Where I am heading</h2>
+    <p class="lead">My path from IT operations toward cloud and DevOps, marked honestly.</p>
+    <div class="pipe" id="pipe"></div>
+  </div></section>
+
+  <section id="security"><div class="wrap">
+    <p class="eyebrow">05 · Security</p>
+    <h2>Keeping things safe</h2>
+    <p class="lead">How I protect systems and data.</p>
+    <div class="grid g3" id="secCards"></div>
+    <div class="card fw reveal" style="transform:none">
+      <div class="fw-head"><b>firewall rules · example</b><span id="fwStatus">checking…</span></div>
+      <div class="fw-scroll"><table><thead><tr><th>#</th><th>Action</th><th>From</th><th>To</th><th>Service</th></tr></thead><tbody id="fwRows"></tbody></table></div>
+      <p class="fw-foot">Generic example only. Not from any real client or production firewall.</p>
+    </div>
+  </div></section>
+
+  <section id="experience"><div class="wrap">
+    <p class="eyebrow">06 · Experience</p>
+    <h2>Where I have worked</h2>
+    <p class="lead">Newest first. The full story is in my CV.</p>
+    <div class="ctl" id="timeline"></div>
+  </div></section>
+
+  <section id="skills"><div class="wrap">
+    <p class="eyebrow">07 · Skills</p>
+    <h2>Tools I use</h2>
+    <p class="lead">Dashed amber chips are things I am still learning.</p>
+    <div class="grid g3" id="skillCards"></div>
+  </div></section>
+
+  <section id="courses"><div class="wrap">
+    <p class="eyebrow">08 · Courses</p>
+    <h2>Training</h2>
+    <p class="lead">Courses I have taken. These are not certifications.</p>
+    <div class="tags" id="courseGrid"></div>
+  </div></section>
+
+  <section id="contact"><div class="wrap">
+    <p class="eyebrow">09 · Contact</p>
+    <h2>Let's talk</h2>
+    <p class="lead">Connect via LinkedIn or GitHub.</p>
+    <div class="contact-grid" id="contactGrid"></div>
+  </div></section>
+</main>
+
+<footer><div class="wrap"><span id="foot"></span><span class="mono">Press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump anywhere</span></div></footer>
+
+<div id="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box">
+    <input id="palIn" type="text" placeholder="Jump to a section or run an action…" autocomplete="off" aria-label="Search commands">
+    <ul class="pal-list" id="palList" role="listbox"></ul>
+    <div class="pal-foot"><span>↑↓ navigate</span><span>↵ select</span><span>Esc close</span></div>
+  </div>
+</div>
+
+<script src="./js/app.js" defer></script>
+</body>
+</html>
+
+
+
